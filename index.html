@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>අරුත් සහිත තුන් සූත්‍රය - Professional Book Edition</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap');
+
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+        body {
+            font-family: 'Noto Sans Sinhala', 'Abhaya Libre', serif;
+            margin: 0; padding: 0; background: #333;
+            color: #111;
+        }
+
+        #booklet { 
+            width: 148mm; 
+            margin: 20px auto; 
+            background: #fff; 
+        }
+
+        .page {
+            width: 148mm;
+            height: 210mm; 
+            padding: 12mm 10mm;
+            position: relative;
+            page-break-after: always;
+            background: #fff;
+            box-sizing: border-box;
+        }
+
+        .page-border {
+            border: 3px double #111;
+            outline: 1px solid #111;
+            outline-offset: -6px;
+            height: 100%;
+            padding: 10mm 8mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .cover .page-border {
+            border: 4px double #000;
+            outline: 2px solid #000;
+            outline-offset: -8px;
+            align-items: center;
+            text-align: center;
+            padding: 12mm 8mm;
+        }
+
+        .sponsor-area {
+            margin-top: 8px; padding: 10px;
+            border: 1px solid #d35400; width: 98%;
+            font-size: 8.5pt; color: #000; min-height: 45px;
+            text-align: center; background: #fffbf0;
+            border-radius: 4px;
+        }
+
+        .sponsor-title {
+            font-weight: bold;
+            color: #b7950b;
+            font-size: 9pt;
+            margin-bottom: 3px;
+        }
+
+        .sutta-title {
+            text-align: center; font-size: 11pt; font-weight: bold;
+            background: #eee; padding: 4px 6px;
+            border-top: 1px solid #111;
+            border-bottom: 1px solid #111;
+            margin-bottom: 8px; margin-top: 4px;
+            color: #000;
+            font-family: 'Abhaya Libre', serif;
+            letter-spacing: 0.3px;
+        }
+
+        .context-box {
+            font-size: 8pt; line-height: 1.45;
+            background: #fdfdfd; padding: 6px 8px;
+            border: 1px solid #aaa; margin-bottom: 8px;
+            text-align: justify;
+            border-radius: 2px;
+        }
+
+        .vb { margin-bottom: 6px; }
+        .pl { font-weight: 700; font-size: 8.8pt; display: block; line-height: 1.35; color: #000; }
+        
+        .si { 
+            font-size: 7.8pt; 
+            color: #222; 
+            display: block; 
+            line-height: 1.4; 
+            padding-bottom: 3px; 
+            margin-top: 1px;
+            border-bottom: 1px dotted #bbb;
+        }
+
+        .sub-label { font-weight: bold; font-size: 8.5pt; margin: 6px 0 3px 0; color: #000; }
+        .page-num { position: absolute; bottom: 3mm; right: 50%; transform: translateX(50%); font-size: 8pt; color: #444; font-weight: bold; }
+
+        .highlight-page .page-border {
+            justify-content: center;
+            text-align: center;
+        }
+
+        .no-print {
+            position: fixed; top: 10px; right: 10px; background: #fff;
+            padding: 15px; border-radius: 8px; z-index: 9999;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            width: 320px;
+            font-family: 'Noto Sans Sinhala', sans-serif;
+        }
+        
+        .input-group {
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block; font-size: 8.5pt; font-weight: bold; margin-bottom: 3px; color: #333;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 4px; font-size: 8.5pt;
+            font-family: inherit;
+        }
+
+        .error-msg {
+            color: #d32f2f; font-size: 8pt; font-weight: bold; margin-top: 4px; display: none; background: #ffebee; padding: 5px; border-radius: 3px;
+        }
+
+        button {
+            background: #d35400; color: #fff; border: none;
+            padding: 10px 15px; cursor: pointer; font-weight: bold;
+            border-radius: 5px; font-family: inherit; font-size: 10pt; width: 100%;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #e67e22; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            #booklet { margin: 0; width: 148mm; }
+            .page { margin: 0; box-shadow: none; border: none; }
+            @page { size: A5; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <div style="font-weight:bold; font-size:11pt; margin-bottom:10px; border-bottom:2px solid #d35400; padding-bottom:5px;">
+        ධර්මදාන තොරතුරු ඇතුළත් කරන්න
+    </div>
+    
+    <div class="input-group">
+        <label for="userNameInput">ඔබගේ නම / පවුලේ නම (අනිවාර්යයි): *</label>
+        <input type="text" id="userNameInput" placeholder="උදා: කනිෂ්ක එරන්දක සහ පවුලේ සැම" oninput="updateSponsorInfo()">
+        <div id="nameError" class="error-msg">
+            කරුණාකර නම ඇතුළත් කරන්න.
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label for="userPurposeInput">පරමාර්ථය:</label>
+        <textarea id="userPurposeInput" rows="2" oninput="updateSponsorInfo()">මියගිය නෑහිතමිතුරන්ට පින් පිණිසත්, සුජීවත්ව සිටින සැමට පින් පිණිසත්</textarea>
+    </div>
+
+    <button onclick="handlePrint()">🖨️ PDF එක ලෙස සේව් කරන්න</button>
+</div>
+
+<div id="booklet">
+
+    <!-- PAGE 1: FRONT COVER -->
+    <div class="page cover">
+        <div class="page-border">
+            <div>
+                <div style="font-size:24pt; font-weight:800; color:#000; line-height:1.2; font-family:'Abhaya Libre', serif; margin-top:5px;">
+                    අරුත් සහිත තුන් සූත්‍රය
+                </div>
+                <div style="font-size:9.5pt; margin-top:8px; color:#222; font-weight:700;">
+                    මහා මංගල • රතන • කරණීය මෙත්ත
+                </div>
+                <div style="font-size:8pt; margin-top:4px; color:#555;">
+                    (සරල සිංහල අර්ථ සහ සූත්‍ර නිදාන සහිතයි)
+                </div>
+            </div>
+
+            <div style="margin:12px 0;">
+                <svg width="135" height="135" viewBox="0 0 200 200">
+                    <defs>
+                        <radialGradient id="goldGrad" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
+                            <stop offset="0%" stop-color="#fff2a3" />
+                            <stop offset="40%" stop-color="#f39c12" />
+                            <stop offset="85%" stop-color="#d35400" />
+                            <stop offset="100%" stop-color="#7e5109" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="82" fill="none" stroke="url(#goldGrad)" stroke-width="12"/>
+                    <circle cx="100" cy="100" r="88" fill="none" stroke="#7e5109" stroke-width="1.5"/>
+                    <circle cx="100" cy="100" r="76" fill="none" stroke="#7e5109" stroke-width="1.5"/>
+                    <g fill="url(#goldGrad)" stroke="#7e5109" stroke-width="1">
+                        <polygon points="100,2 108,14 92,14" />
+                        <polygon points="100,198 108,186 92,186" />
+                        <polygon points="2,100 14,92 14,108" />
+                        <polygon points="198,100 186,92 186,108" />
+                        <polygon points="30,30 42,34 34,42" />
+                        <polygon points="170,170 166,158 158,166" />
+                        <polygon points="170,30 158,34 166,42" />
+                        <polygon points="30,170 34,158 42,166" />
+                    </g>
+                    <circle cx="100" cy="100" r="32" fill="url(#goldGrad)" stroke="#7e5109" stroke-width="2"/>
+                    <circle cx="100" cy="100" r="24" fill="none" stroke="#7e5109" stroke-width="1"/>
+                    <circle cx="100" cy="100" r="8" fill="url(#goldGrad)" stroke="#7e5109" stroke-width="1"/>
+                    <g fill="url(#goldGrad)" stroke="#7e5109" stroke-width="1.5">
+                        <polygon points="96,32 104,32 102,68 98,68" />
+                        <polygon points="96,168 104,168 102,132 98,132" />
+                        <polygon points="32,96 32,104 68,102 68,98" />
+                        <polygon points="168,96 168,104 132,102 132,98" />
+                        <polygon points="52,52 58,46 80,74 74,80" />
+                        <polygon points="148,148 142,154 120,126 126,120" />
+                        <polygon points="148,52 154,58 126,80 120,74" />
+                        <polygon points="52,148 46,142 74,120 80,126" />
+                    </g>
+                </svg>
+            </div>
+
+            <div style="width:100%;">
+                <div style="font-size:9.5pt; font-weight:bold;">සම්පාදනය: කනිෂ්ක එරන්දක</div>
+                <div class="sponsor-area">
+                    <div class="sponsor-title">ධර්මදානමය අනුග්‍රහය</div>
+                    <div id="displaySponsorName" style="font-weight:bold; font-size:9.5pt; color:#000;">
+                        [ඔබගේ නම ඇතුළත් කරන්න]
+                    </div>
+                    <div id="displaySponsorPurpose" style="font-size:8pt; color:#333; margin-top:3px;">
+                        මියගිය නෑහිතමිතුරන්ට පින් පිණිසත්, සුජීවත්ව සිටින සැමට පින් පිණිසත්
+                    </div>
+                </div>
+            </div>
+            <div class="page-num">1</div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: NAMASKARA & SEELA -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">දෛනික නමස්කාරය හා තිසරණය</div>
+                <div class="context-box">ඕනෑම පිරිත් ශ්‍රවණයකට හෝ පින්කමකට පෙර සිත සංසුන් කරගෙන මෙසේ නමස්කාර කරන්න.</div>
+                <div class="vb">
+                    <span class="pl">නමෝ තස්ස භගවතෝ අරහතෝ සම්මාසම්බුද්ධස්ස (× 3)</span>
+                    <span class="si">සියලු කෙලෙසුන් දුරු කළ, අරහත් වූ, සියල්ල තමන් වහන්සේම නිවැරදිව අවබෝධ කරගත් උතුම් බුදුරජාණන් වහන්සේට මාගේ නමස්කාරය වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">බුද්ධං සරණං ගච්ඡාමි · ධම්මං සරණං ගච්ඡාමි · සංඝං සරණං ගච්ඡාමි</span>
+                    <span class="si">මම බුදුරජාණන් වහන්සේ සරණ යමි. මම ශ්‍රී සද්ධර්මය සරණ යමි. මම මහා සංඝරත්නය සරණ යමි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">දුතියම්පි බුද්ධං සරණං ගච්ඡාමි... දුතියම්පි ධම්මං... දුතියම්පි සංඝං...</span>
+                    <span class="si">දෙවනුවද මම ත්‍රිවිධ රත්නය සරණ යමි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">තතියම්පි බුද්ධං සරණං ගච්ඡාමි... තතියම්පි ධම්මං... තතියම්පි සංඝං...</span>
+                    <span class="si">තෙවනුවද මම ත්‍රිවිධ රත්නය සරණ යමි.</span>
+                </div>
+
+                <div class="sutta-title" style="margin-top:10px;">පංචශීල සමාදානය</div>
+                <div class="vb"><span class="pl">1. පාණාතිපාතා වේරමණී සික්ඛාපදං සමාදියාමි</span><span class="si">සතුන් මැරීමෙන් වැළකීමේ ශික්ෂාපදය සමාදන් වෙමි.</span></div>
+                <div class="vb"><span class="pl">2. අදින්නාදානා වේරමණී සික්ඛාපදං සමාදියාමි</span><span class="si">නොදුන් දේ ගැනීමෙන් වැළකීමේ ශික්ෂාපදය සමාදන් වෙමි.</span></div>
+                <div class="vb"><span class="pl">3. කාමේසුමිච්ඡාචාරා වේරමණී සික්ඛාපදං සමාදියාමි</span><span class="si">වැරදි කාම සේවනයෙන් වැළකීමේ ශික්ෂාපදය සමාදන් වෙමි.</span></div>
+                <div class="vb"><span class="pl">4. මුසාවාදා වේරමණී සික්ඛාපදං සමාදියාමි</span><span class="si">බොරු කීමෙන් වැළකීමේ ශික්ෂාපදය සමාදන් වෙමි.</span></div>
+                <div class="vb"><span class="pl">5. සුරාමේරයමජ්ජපමාදට්ඨානා වේරමණී සික්ඛාපදං සමාදියාමි</span><span class="si">ප්‍රමාදයට හේතුවන මත්පැන් හා මත්ද්‍රව්‍ය භාවිතයෙන් වැළකීමේ ශික්ෂාපදය සමාදන් වෙමි.</span></div>
+            </div>
+            <div class="page-num">2</div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: THERUWAN GUNA -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">තෙරුවන් ගුණ වන්දනාව</div>
+                <div class="sub-label">බුදු ගුණ (ඉතිපිසෝ) :</div>
+                <div class="vb">
+                    <span class="pl">ඉතිපිසෝ භගවා අරහං සම්මාසම්බුද්ධෝ විජ්ජාචරණසම්පන්නෝ සුගතෝ ලෝකවිදූ අනුත්තරෝ පුරිසදම්මසාරථි සත්ථා දේවමනුස්සානං බුද්ධෝ භගවාති</span>
+                    <span class="si">ඒ භාග්‍යවතුන් වහන්සේ කෙලෙසුන් නැසූ බැවින් අරහං වන සේක; තමන් වහන්සේම ධර්මය අවබෝධ කළ බැවින් සම්මාසම්බුද්ධ වන සේක; විද්‍යාවෙන් හා චරණ ධර්මයෙන් යුක්ත බැවින් විජ්ජාචරණසම්පන්න වන සේක; නිවනට වැඩම කළ බැවින් සුගත වන සේක; සියලු ලෝකයන් අවබෝධ කළ බැවින් ලෝකවිදූ වන සේක; හික්මවිය යුත්තන් හික්මවන අසදෘශ නායකයා වන බැවින් අනුත්තරෝ පුරිසදම්මසාරථි වන සේක; දෙව් මිනිසුන්ගේ ශාස්තෲ වන සේක; චතුරාර්ය සත්‍යය අවබෝධ කළ බැවින් බුද්ධ වන සේක; අසංඛෙය්‍ය ගුණ ඇති බැවින් භගවා වන සේක.</span>
+                </div>
+                <div class="sub-label">ධර්ම ගුණ :</div>
+                <div class="vb">
+                    <span class="pl">ස්වාක්ඛාතෝ භගවතා ධම්මෝ සන්දිට්ඨිකෝ අකාලිකෝ ඒහිපස්සිකෝ ඕපනයිකෝ පච්චත්තං වේදිතබ්බෝ විඤ්ඤූහීති</span>
+                    <span class="si">ශ්‍රී සද්ධර්මය භාග්‍යවතුන් වහන්සේ විසින් මැනවින් දේශනා කරන ලදී. එය මෙලොවදීම අත්විඳිය හැකිය; කාලයකට සීමා නොවී ප්‍රතිඵල ලබා දෙයි; 'ඇවිත් බලන්න'යි පෙන්විය හැකිය; තම සිත තුළට පමුණුවා ගත හැකිය; නුවණැත්තන් විසින් තම තමන්ගේ නුවණින් අත්විඳිය යුතුය.</span>
+                </div>
+                <div class="sub-label">සංඝ ගුණ :</div>
+                <div class="vb">
+                    <span class="pl">සුපටිපන්නෝ භගවතෝ සාවකසංඝෝ උජුපටිපන්නෝ භගවතෝ සාවකසංඝෝ ඤායපටිපන්නෝ භගවතෝ සාවකසංඝෝ සාමීචිපටිපන්නෝ භගවතෝ සාවකසංඝෝ...</span>
+                    <span class="si">භාග්‍යවතුන් වහන්සේගේ ශ්‍රාවක සංඝ රත්නය නිවැරදි මඟෙහි, ඍජු මඟෙහි, නිවන් මඟෙහි, ගෞරව සම්ප්‍රයුක්තව පිළිපන් සේක. උන්වහන්සේලා ලෝකයාගේ අනුත්තර වූ පින් කෙත වන සේක.</span>
+                </div>
+            </div>
+            <div class="page-num">3</div>
+        </div>
+    </div>
+
+    <!-- PAGE 4: MANGALA BACKGROUND & 1-4 -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">මහා මංගල සූත්‍රය — සූත්‍ර නිදානය (පසුබිම)</div>
+                <div class="context-box">
+                    දඹදිව දෙවි මිනිසුන් අතර "ජීවිතයට සැබෑ මංගල කරුණ කුමක්ද?" යන්න පිළිබඳව වසර 12ක් පුරා දැඩි වාද-විවාද පැවතුනි. අවසානයේ ජේතවනාරාමයේදී මධ්‍යම රාත්‍රියෙහි පැමිණි දේවතාවෙකුගේ විමසීමට පිළිතුරු වශයෙන් බුදුරජාණන් වහන්සේ මෙම උතුම් මංගල සූත්‍රය දේශනා කළ සේක.
+                </div>
+
+                <div class="sutta-title">මහා මංගල සූත්‍රය (ගාථා ①–⑤)</div>
+                <div class="vb">
+                    <span class="pl">බහූ දේවා මනුස්සා ච - මංගලානි අචින්තයුං / ආකංඛමානා සොත්ථානං - බ්‍රෑහි මංගල මුත්තමං</span>
+                    <span class="si">බොහෝ දෙවිවරුන් සහ මිනිසුන් ජීවිතයේ යහපත හා ශාන්තිය පතා උතුම් මංගල කරුණු මොනවාදැයි සිතූහ. ඒ උතුම් මංගල කරුණු වදාළ මැනව.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">① අසේවනා ච බාලානං - පණ්ඩිතානඤ්ච සේවනා / පූජා ච පූජනීයානං - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">අඥානයන් ඇසුරු නොකිරීම, නුවණැත්තන් ඇසුරු කිරීම, පිදිය යුත්තන් පිදීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">② පතිරූප දේසවාසෝ ච - පුබ්බේ ච කතපුඤ්ඤතා / අත්තසම්මා පණීධි ච - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">සුදුසු ප්‍රදේශයක වාසය කිරීම, පෙර කරන ලද පින් ඇති බව, තම සිත නිවැරදි මඟෙහි පිහිටුවා ගැනීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">③ බාහුසච්චඤ්ච සිප්පඤ්ච - විනයෝ ච සුසික්ඛිතෝ / සුභාසිතා ච යා වාචා - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">බහුශ්‍රැත භාවය, ශිල්ප ශාස්ත්‍ර හැදෑරීම, මැනවින් පුරුදු කළ විනය සහ යහපත් වචන කීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">④ මාතාපිතූ උපට්ඨානං - පුත්තදාරස්ස සංගහෝ / අනාකුලා ච කම්මන්තා - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">මව්පියන්ට උපස්ථාන කිරීම, අඹුදරුවන්ට උපකාර කිරීම, නිරවුල්ව කටයුතු කිරීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+            </div>
+            <div class="page-num">4</div>
+        </div>
+    </div>
+
+    <!-- PAGE 5: MANGALA 5-11 -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">මහා මංගල සූත්‍රය (ගාථා ⑥–⑫)</div>
+                <div class="vb">
+                    <span class="pl">⑤ දානඤ්ච ධම්මචරියා ච - ඤාතකානඤ්ච සංගහෝ / අනවජ්ජානි කම්මානි - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">දන් දීම, ධර්මයෙහි හැසිරීම, ඥාතීන්ට උපකාර කිරීම, නිවැරදි ක්‍රියා කිරීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑥ ආරතී විරතී පාපා - මජ්ජපානා ච සඤ්ඤමෝ / අප්පමාදෝ ච ධම්මේසු - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">සිතින් හා කයෙන් පවින් වැළකීම, මත්පැනින් වැළකීම, කුසල් දහම්හි නොපමා වීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑦ ගාරවෝ ච නිවාතෝ ච - සන්තුට්ඨි ච කතඤ්ඤුතා / කාලේන ධම්මස්සවණං - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">ගෞරව කිරීම, නිහතමානී බව, යැපෙන දෙයින් සතුටු වීම, කළගුණ සැලකීම, සුදුසු කාලයේ ධර්මය ඇසීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑧ ඛන්තී ච සෝවචස්සතා - සමණානඤ්ච දස්සනං / කාලේන ධම්මසාකච්ඡා - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">ඉවසීම, කීකරු බව, ශ්‍රමණයන් වහන්සේලා දැකීම, සුදුසු කාලයේ ධර්ම සාකච්ඡා පැවැත්වීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑨ තපෝ ච බ්‍රහ්මචරියඤ්ච - අරියසච්චාන දස්සනං / නිබ්බානසච්ඡිකිරියා ච - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">කෙලෙස් තැවීම, උතුම් හැසිරීම, චතුරාර්ය සත්‍යය අවබෝධ කිරීම, නිවන් අවබෝධ කරගැනීම — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑩ ඵුට්ඨස්ස ලෝකධම්මේහි - චිත්තං යස්ස න කම්පති / අසෝකං විරජං ඛේමං - ඒතං මංගල මුත්තමං</span>
+                    <span class="si">අටලෝදහමින් කම්පා නොවන සිත, ශෝක නැති, කෙලෙස් රහිත, භය නැති සිත — මෙය උතුම් මංගල කරුණකි.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑪ ඒතාදිසානි කත්වාන - සබ්බත්ථමපරාජිතා / සබ්බත්ථ සොත්ථිං ගච්ඡන්ති - තේසං මංගලමුත්තමන්ති</span>
+                    <span class="si">මෙබඳු වූ මංගල කරුණු ඉටු කිරීමෙන් හැම තැනම නොපරදී, සියලු තැන සුවපත් වේ. එය ඔවුන්ට උතුම් මංගල කරුණකි.</span>
+                </div>
+            </div>
+            <div class="page-num">5</div>
+        </div>
+    </div>
+
+    <!-- PAGE 6: RATANA BACKGROUND & 1-4 -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">රතන සූත්‍රය — සූත්‍ර නිදානය (පසුබිම)</div>
+                <div class="context-box">
+                    විශාලා මහනුවර හටගත් දුර්භික්ෂ, අමනුෂ්‍ය සහ රෝග යන ත්‍රිවිධ ව්‍යසනයන් දුරු කිරීම පිණිස බුදුරජාණන් වහන්සේගේ උපදෙස් පරිදි ආනන්ද හිමියන් විසින් මෙම උතුම් රතන සූත්‍රය සජ්ඣායනා කර පිරිත් පැන් ඉසින ලදී.
+                </div>
+
+                <div class="sutta-title">රතන සූත්‍රය (ගාථා ①–④)</div>
+                <div class="vb">
+                    <span class="pl">① යානීධ භූතානි සමාගතානි - භුම්මානි වා යානිව අන්තලික්ඛේ / සබ්බේව භූතා සුමනා භවන්තු - අථෝපි සක්කච්ච සුනන්තු භාසිතං</span>
+                    <span class="si">පොළොවෙහි හෝ අහසෙහි වෙසෙන යම් භූත කෙනෙක් මෙහි රැස්ව සිටිත්ද, ඒ සියලු භූතයෝ සතුටු සිත් ඇත්තෝ වෙත්වා! මාගේ දේශනාවට ගෞරවයෙන් සවන් දෙත්වා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">② තස්මා හි භූතා නිසාමේථ සබ්බේ - මෙත්තං කරෝථ මානුසියා පජාය / දිවා ච රත්තෝ ච හරන්ති යේ බලිං - තස්මා හි නේ රක්ඛථ අප්පමත්තා</span>
+                    <span class="si">එහෙයින් සියලු භූතයෙනි, සවන් දෙන්න. රාත්‍රියෙහි හා දහවලෙහි පූජා පවත්වන මිනිස් ප්‍රජාව කෙරෙහි මෛත්‍රිය පතුරුවා, නොපමා වී ඔවුන් ආරක්ෂා කරන්න.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">③ යං කිඤ්චි විත්තං ඉධ වා හුරං වා - සග්ගේසු වා යං රතනං පණීතං / න නෝ සමං අත්ථි තථාගතේන - ඉදම්පි බුද්ධේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">මෙලොව හෝ පරලොව හෝ දෙව්ලොව යම් උතුම් රත්නයක් වේද, එය තථාගතයන් වහන්සේට සම නොවේ. බුදුරජාණන් වහන්සේ තුළ ඇති මේ ගුණය උතුම් රත්නයකි. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">④ ඛයං විරාගං අමතං පණීතං - යදජ්ඣගා සක්‍යමුනී සමාහිතෝ / න තේන ධම්මේන සමත්ථි කිඤ්චි - ඉදම්පි ධම්මේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">ශාක්‍යමුනීන්ද්‍රයන් වහන්සේ යම් අමෘත වූ නිවනක් අවබෝධ කළ සේක්ද, ඒ ධර්මයට සම වන කිසිවක් නැත. ශ්‍රී සද්ධර්මය තුළ ඇති මේ ගුණය උතුම් රත්නයකි. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+            </div>
+            <div class="page-num">6</div>
+        </div>
+    </div>
+
+    <!-- PAGE 7: RATANA 5-8 -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">රතන සූත්‍රය (ගාථා ⑤–⑧)</div>
+                <div class="vb">
+                    <span class="pl">⑤ යං බුද්ධසෙට්ඨෝ පරිවණ්ණයී සුචිං - සමාධිමානන්තරිකඤ්ඤමාහු / සමාධිනා තේන සමෝ න විජ්ජති - ඉදම්පි ධම්මේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">බුදුරජාණන් වහන්සේ යම් පිරිසිදු සමාධියක් පසසන ලද්දේද, ඒ සමාධියට සම වන අන් කිසිවක් නැත. ධර්මය තුළ ඇති මේ ගුණය උතුම් රත්නයකි. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑥ යේ පුග්ගලා අට්ඨ සතං පසත්ථා - චත්තාරි ඒතානි යුගානි හොන්ති / තේ දක්ඛිණෙය්යා සුගතස්ස සාවකා - ඉදම්පි සංඝේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">සත්පුරුෂයන් විසින් ප්‍රශංසා කරන ලද, යුගල වශයෙන් සතරක් වූ අට පුද්ගල ශ්‍රාවක සංඝ රත්නය දක්ෂිණාවට සුදුසු වන සේක. මේ සංඝ රත්නය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑦ යේ සුප්පයුත්තා මනසා දළ්හේන - නික්කාමිනෝ ගෝතමසාසනම්හි / තේ පත්තිපත්තා අමතං විගය්හ - ඉදම්පි සංඝේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">ගෞතම බුද්ධ ශාසනයෙහි ස්ථිර සිතින් යෙදී, කෙලෙසුන්ගෙන් වෙන්ව අමෘත නිවනට පත් වූ රහතන් වහන්සේලා උතුම් වන සේක. මේ සංඝ රත්නය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑧ යථින්දඛීලෝ පඨවිං සිතෝ සියා - චතුබ්භි වාතේහි අසම්පකම්පියෝ / තථූපමං සප්පුරිසං වදාමි - ඉදම්පි සංඝේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">පොළොවෙහි නිහත ඉන්ද්‍රඛීලය සිව් දෙසින් හමන සුළඟින් නොසැලෙන්නාක් මෙන්, ආර්ය සත්‍යයන් අවබෝධ කළ උතුමා අටලෝදහමින් නොසැලේ. මේ සංඝ ගුණය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+            </div>
+            <div class="page-num">7</div>
+        </div>
+    </div>
+
+    <!-- PAGE 8: RATANA 9-11 -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">රතන සූත්‍රය (ගාථා ⑨–⑪)</div>
+                <div class="vb">
+                    <span class="pl">⑨ යේ අරියසච්චානි විභාවයන්ති - ගම්භීරපඤ්ඤේන සුදේසිතානි / කිඤ්චාපි තේ හොන්ති භුසං පමත්තා - න තේ භවං අට්ඨමමාදියන්ති / ඉදම්පි සංඝේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">ගම්භීර ප්‍රඥාවෙන් යුතුව දේශනා කළ ආර්ය සත්‍යයන් අවබෝධ කළ සෝතාපන්න උතුමෝ යම් හෙයකින් ප්‍රමාද වූවත්, අටවැනි භවයක් නොගනිති. මේ සංඝ ගුණය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑩ සහාවස්ස දස්සනසම්පදාය - තයස්සු ධම්මා ජහිතා භවන්ති / සක්කායදිට්ඨි විචිකිච්ඡිතඤ්ච - සීලබ්බතං වාපි යදත්ථි කිඤ්චි / චතූහපායේහි ච විප්පමුත්තෝ - ඡ චාභිඨානානි අභබ්බෝ කාතුං / ඉදම්පි සංඝේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">සෝතාපන්න මාර්ගඥානය ලැබීමත් සමඟ සක්කායදිට්ඨි, විචිකිච්ඡා, සීලබ්බතපරාමාස යන සංයෝජන දුරු වේ. සතර අපායෙන් මිදී මහා පාපකර්ම 6 ක් කිරීමෙන් වැළකේ. මේ සංඝ ගුණය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑪ කිඤ්චාපි සෝ කම්මං කරෝති පාපකං - කායේන වාචා උද චේතසා වා / අභබ්බෝ සෝ තස්ස පටිච්ඡාදාය - අභබ්බතා දිට්ඨපදස්ස වුත්තා / ඉදම්පි සංඝේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">සෝතාපන්න උතුමා සිතින්, කයෙන්, වචනයෙන් සිදුවන සුළු හෝ වරදක් සඟවා තැබීමට අසමර්ථ වෙයි. නිවන දුටු උතුමෙකුගේ ඒ ස්වභාවය පසසන ලදී. මේ සංඝ ගුණය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+            </div>
+            <div class="page-num">8</div>
+        </div>
+    </div>
+
+    <!-- PAGE 9: RATANA 12-17 -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">රතන සූත්‍රය (ගාථා ⑫–⑰)</div>
+                <div class="vb">
+                    <span class="pl">⑫ වනප්පගුම්බේ යථා ඵුස්සිතග්ගේ - ගිම්හාන මාසේ පඨමස්මිං ගිම්හේ / තථූපමං ධම්මවරං අදේසයී - නිබ්බානගාමිං පරමං හිතාය / ඉදම්පි බුද්ධේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">ගිම්හාන ඍතුවේ මුල් මාසයේ මල් පීදී ගිය වනාන්තරයක් මෙන්, නිවනට පමුණුවන උතුම් ධර්මය බුදුරජාණන් වහන්සේ දේශනා කළ සේක. මේ බුද්ධ ගුණය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑬ වරෝ වරඤ්ඤූ වරදෝ වරාහරෝ - අනුත්තරෝ ධම්මවරං අදේසයී / ඉදම්පි බුද්ධේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">උතුම් වූ, උතුම් නිවන දන්නා වූ, උතුම් නිවන ලබා දෙන්නා වූ බුදුරජාණන් වහන්සේ උතුම් ධර්මය දේශනා කළ සේක. මේ බුද්ධ ගුණය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑭ ඛීණං පුරාණං නවං නත්ථි සම්භවං - විරත්තචිත්තා ආයතිකේ භවස්මිං / තේ ඛීණබීජා අවිරූළ්හිඡන්දා - නිබ්බන්ති ධීරා යථායං පදීපෝ / ඉදම්පි සංඝේ රතනං පණීතං / ඒතේන සච්චේන සුවත්ථි හෝතු</span>
+                    <span class="si">පැරණි කර්ම ක්ෂය කළ, අලුත් ඉපදීමකට සිත නොඇලෙන, පහනක් නිවී යන්නාක් මෙන් පිරිනිවන් පාන උතුම් රහතන් වහන්සේලා ශ්‍රේෂ්ඨ වෙති. මේ සංඝ ගුණය උතුම්ය. මේ සත්‍ය බලයෙන් සෙත් වේවා!</span>
+                </div>
+                
+                <div class="sub-label">ශක්‍ර දේවේන්ද්‍රයා පැවසූ නිමි ගාථා :</div>
+                <div class="vb">
+                    <span class="pl">⑮ යානීධ භූතානි සමාගතානි - භුම්මානි වා යානිව අන්තලික්ඛේ / තථාගතං දේවමනුස්සපූජිතං - බුද්ධං නමස්සාම සුවත්ථි හෝතු</span>
+                    <span class="si">මෙහි රැස්ව සිටින සියලු භූතයෙනි, දෙවි මිනිසුන් විසින් පුදන ලද තථාගත බුදුරජාණන් වහන්සේට නමස්කාර කරමු. සැමට සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑯ යානීධ භූතානි සමාගතානි - භුම්මානි වා යානිව අන්තලික්ඛේ / තථාගතං දේවමනුස්සපූජිතං - ධම්මං නමස්සාම සුවත්ථි හෝතු</span>
+                    <span class="si">මෙහි රැස්ව සිටින සියලු භූතයෙනි, දෙවි මිනිසුන් විසින් පුදන ලද උතුම් ශ්‍රී සද්ධර්මයට නමස්කාර කරමු. සැමට සෙත් වේවා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑰ යානීධ භූතානි සමාගතානි - භුම්මානි වා යානිව අන්තලික්ඛේ / තථාගතං දේවමනුස්සපූජිතං - සංඝං නමස්සාම සුවත්ථි හෝතු</span>
+                    <span class="si">මෙහි රැස්ව සිටින සියලු භූතයෙනි, දෙවි මිනිසුන් විසින් පුදන ලද මහා සංඝරත්නයට නමස්කාර කරමු. සැමට සෙත් වේවා!</span>
+                </div>
+            </div>
+            <div class="page-num">9</div>
+        </div>
+    </div>
+
+    <!-- PAGE 10: METTA BACKGROUND & 1-5 -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">කරණීය මෙත්ත සූත්‍රය — සූත්‍ර නිදානය (පසුබිම)</div>
+                <div class="context-box">
+                    අරණ්‍යගතව භාවනා කළ භික්ෂූන් වහන්සේලාට වෘක්ෂදේවතාවන්ගෙන් සිදු වූ බාධාවන් දුරු කර ගැනීමටත්, උන්වහන්සේලාට මෛත්‍රී සිතින් උපකාර පිණිසත් බුදුරජාණන් වහන්සේ විසින් මෙම උතුම් කරණීය මෙත්ත සූත්‍රය දේශනා කරන ලදී.
+                </div>
+
+                <div class="sutta-title">කරණීය මෙත්ත සූත්‍රය (ගාථා ①–⑤)</div>
+                <div class="vb">
+                    <span class="pl">① කරණීයමත්ථකුසලේන - යන්තං සන්තං පදං අභිසමෙච්ච / සක්කෝ උජූ ච සුහුජූ ච - සුවචෝ චස්ස මුදු අනතිමානී</span>
+                    <span class="si">ශාන්ත වූ නිවනට පැමිණීමට කැමති නුවණැත්තා විසින් කටයුතු කළ යුතුය: හෙතෙම දක්ෂ විය යුතුය; ඍජු විය යුතුය; ඉතා ඍජු විය යුතුය; කීකරු විය යුතුය; මෘදු විය යුතුය; අධික මාන නැති අයෙකු විය යුතුය.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">② සන්තුස්සකෝ ච සුභරෝ ච - අප්පකිච්චෝ ච සල්ලහුකවුත්ති / සන්තින්ද්‍රියෝ ච නිපකෝ ච - අප්පගබ්භෝ කුලේසු අනනුගිද්ධෝ</span>
+                    <span class="si">ලැබෙන දෙයින් සතුටු වන, පහසුවෙන් පෝෂණය කළ හැකි, කටයුතු බහුල නොවන, සැහැල්ලු පැවැත්මක් ඇති, සංසුන් ඉන්ද්‍රියයන් ඇති, නුවණැති, ප්‍රගල්භ නොවන, කුලයන්හි නොඇලෙන අයෙකු විය යුතුය.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">③ න ච ඛුද්ධං සමාචරේ කිඤ්චි - යේන විඤ්ඤූ පරේ උපවදෙය්යුං / සුඛිනෝ වා ඛේමිනෝ හොන්තු - සබ්බේ සත්තා භවන්තු සුඛිතත්තා</span>
+                    <span class="si">නුවණැත්තන් ගරහන සුළු හෝ වරදක් නොකළ යුතුය. "සියලු සත්වයෝ සුවපත් වෙත්වා! භය රහිත වෙත්වා! සිතින් සුවපත් වෙත්වා!" යි පැතිය යුතුය.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">④ යේ කේචි පාණභූතත්ථි - තසා වා ථාවරා වා අනවසෙසා / දීඝා වා යේ මහන්තා වා - මජ්ඣිමා රස්සකාණුකථූලා</span>
+                    <span class="si">තැතිගන්නා සුළු වූ හෝ ස්ථිර වූ හෝ, දිග වූ හෝ, මහත් වූ හෝ, මධ්‍යම වූ හෝ, මිටි වූ හෝ, සිහින් හෝ මහත වූ හෝ සියලු සත්වයෝ සුවපත් වෙත්වා!</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑤ දිට්ඨා වා යේ වා අද්දිට්ඨා - යේ ච දූරේ වසන්ති අවිදූරේ / භූතා වා සම්භවේසී වා - සබ්බේ සත්තා භවන්තු සුඛිතත්තා</span>
+                    <span class="si">ඇසට පෙනෙන හෝ නොපෙනෙන, දුර වාසය කරන හෝ ළඟ වාසය කරන, උපන්නා වූ හෝ උපදින්නට සිටින සියලු සත්වයෝ සුවපත් වෙත්වා!</span>
+                </div>
+            </div>
+            <div class="page-num">10</div>
+        </div>
+    </div>
+
+    <!-- PAGE 11: METTA 6-10 & DEVIYANTATAPIN -->
+    <div class="page">
+        <div class="page-border">
+            <div>
+                <div class="sutta-title">කරණීය මෙත්ත සූත්‍රය (ගාථා ⑥–⑩)</div>
+                <div class="vb">
+                    <span class="pl">⑥ න පරෝ පරං නිකුබ්බේථ - නාතිමඤ්ඤේථ කත්ථචි නං කිඤ්චි / බ්‍යාරෝසනා පටිඝසඤ්ඤා - නාඤ්ඤමඤ්ඤස්ස දුක්ඛමිච්ඡෙය්ය</span>
+                    <span class="si">අනෙකෙකු නොරවටන්නේය. කිසි තැනකදී කාටවත් අවඥා නොකරන්නේය. කෝපයෙන් හෝ ද්වේෂයෙන් අනෙකෙකුට දුකක් ප්‍රාර්ථනා නොකරන්නේය.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑦ මාතා යථා නියං පුත්තං - ආයුසා ඒකපුත්තමනුරක්ඛේ / ඒවම්පි සබ්බභූතේසු - මානසං භාවයේ අපරිමාණං</span>
+                    <span class="si">මවක් සිය එකම පුතු තම දිවියටත් වඩා ආරක්ෂා කරන්නාක් මෙන්, සියලු සත්වයන් කෙරෙහි අපරිමාණ මෛත්‍රී සිත වඩන්නේය.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑧ මෙත්තං ච සබ්බලෝකස්මිං - මානසං භාවයේ අපරිමාණං / උද්ධං අධෝ ච තිරියඤ්ච - අසම්බාධං අවේරං අසපත්තං</span>
+                    <span class="si">උඩ, යට, සතර දිශාව යන මුළු ලෝකය කෙරෙහි බාධා රහිත, වෛර රහිත, සතුරු රහිත අපරිමාණ මෛත්‍රී සිත පතුරුවන්නේය.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑨ තිට්ඨං චරං නිසින්නෝ වා - සයානෝ වා යාවතස්ස විගතමිද්ධෝ / ඒතං සතිං අධිට්ඨෙය්ය - බ්‍රහ්මමේතං විහාරං ඉධමාහු</span>
+                    <span class="si">සිටගෙන, ඇවිදිමින්, ඉඳගෙන හෝ නිදමින් සිටියදී නොපමා මුහුණින් යුතුව මෙම මෛත්‍රී සිහිය පවත්වා ගත යුතුය. මෙය බ්‍රහ්ම විහරණය යැයි කියනු ලැබේ.</span>
+                </div>
+                <div class="vb">
+                    <span class="pl">⑩ දිට්ඨිඤ්ච අනුපගම්ම සීලවා - දස්සනේන සම්පන්නෝ / කාමේසු විනෙය්ය ගේධං - න හි ජාතු ගබ්භසෙය්යං පුනරේතීති</span>
+                    <span class="si">මිථ්‍යා දෘෂ්ටියට නොපැමිණ, සිල්වත් වී, සෝතාපන්න මාර්ගඥානයෙන් යුක්තව, කාමයන්හි ඇල්ම දුරු කළ පුද්ගලයා නැවත මවු කුසක නූපදී (නිවන් දකී).</span>
+                </div>
+
+                <div class="sutta-title" style="margin-top:10px;">දෙවියන්ට පින් දීම</div>
+                <div class="vb">
+                    <span class="pl">ආකාසට්ඨා ච භුම්මට්ඨා - දේවා නාගා මහිද්ධිකා / පුඤ්ඤං තං අනුමෝදිත්වා - චිරං රක්ඛන්තු සාසනං (මං පරං)</span>
+                    <span class="si">අහසෙහි සහ පොළොවෙහි වෙසෙන, මහා ඉද්ධි ඇති දෙවිවරු සහ නාගයෝ මේ පින් අනුමෝදන්ව බුද්ධ ශාසනයත්, අපවත් බොහෝ කල් ආරක්ෂා කරත්වා!</span>
+                </div>
+            </div>
+            <div class="page-num">11</div>
+        </div>
+    </div>
+
+    <!-- PAGE 12: BACK COVER QR & DHAMMA DANA -->
+    <div class="page highlight-page">
+        <div class="page-border">
+            <div>
+                <div style="border:1.5px solid #d35400; padding:12px; border-radius:6px; width:98%; margin:0 auto; background:#fffbf0;">
+                    <div style="font-size:11pt; font-weight:bold; color:#000; margin-bottom:4px; font-family:'Abhaya Libre', serif;">
+                        නැවත මුද්‍රණය කර නොමිලේ බෙදාහැරීම පිණිසයි
+                    </div>
+                    
+                    <div id="qrcode" style="display:flex; justify-content:center; margin:8px 0;"></div>
+
+                    <div style="text-align:left; font-size:7.8pt; line-height:1.45; color:#222; background:#fff; padding:8px; border:1px solid #ddd; border-radius:4px; margin-top:6px;">
+                        <strong style="color:#d35400; display:block; margin-bottom:3px; font-size:8.2pt;">ඔබගේ නමින් මෙම පොත භාගත කරගන්නා ආකාරය:</strong>
+                        <ol style="margin:0; padding-left:16px;">
+                            <li>ඔබගේ දුරකථනයේ ඇති <b>QR Scanner</b> මඟින් ඉහත QR කේතය ස්කෑන් කරන්න.</li>
+                            <li>ලැබෙන Link එකට ගොස් <b>"ඔබගේ නම"</b> ඇතුළත් කරන්න.</li>
+                            <li><b>"PDF එක ලෙස සේව් කරන්න"</b> බටන එක ඔබා මුද්‍රණය කර ධර්මදානය පිණිස බෙදා හරින්න.</li>
+                        </ol>
+                    </div>
+
+                    <p style="font-weight:bold; font-size:9pt; margin:8px 0 2px 0; color:#000;">
+                        "සබ්බ දානං ධම්ම දානං ජිනාති"
+                    </p>
+                    <p style="font-size:7.5pt; color:#444; margin:0;">
+                        (සියලු දානයන් අතරින් ධර්ම දානය ශ්‍රේෂ්ඨ වේ)
+                    </p>
+                </div>
+                
+                <div style="margin-top:10px; font-size:8pt; color:#555; line-height:1.4;">
+                    සම්පාදනය: කනිෂ්ක එරන්දක<br>
+                    A5 Print-Ready Professional Edition
+                </div>
+            </div>
+            <div class="page-num">12</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const WEBSITE_URL = window.location.href.startsWith('http') ? window.location.href : "https://www.google.com";
+
+    window.addEventListener('load', function () {
+        new QRCode(document.getElementById("qrcode"), {
+            text: WEBSITE_URL,
+            width: 95, height: 95,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    });
+
+    function updateSponsorInfo() {
+        const nameInput = document.getElementById("userNameInput").value.trim();
+        const purposeInput = document.getElementById("userPurposeInput").value.trim();
+
+        if (nameInput !== "") {
+            document.getElementById("nameError").style.display = "none";
+            document.getElementById("displaySponsorName").innerText = nameInput;
+        } else {
+            document.getElementById("displaySponsorName").innerText = "[ඔබගේ නම ඇතුළත් කරන්න]";
+        }
+
+        document.getElementById("displaySponsorPurpose").innerText = purposeInput;
+    }
+
+    function handlePrint() {
+        const nameInput = document.getElementById("userNameInput").value.trim();
+
+        if (nameInput === "") {
+            document.getElementById("nameError").style.display = "block";
+            alert("කරුණාකර නම ඇතුළත් කරන්න.");
+            document.getElementById("userNameInput").focus();
+        } else {
+            document.getElementById("nameError").style.display = "none";
+            window.print();
+        }
+    }
+</script>
+</body>
+</html>
