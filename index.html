@@ -101,6 +101,8 @@
         .btn-booklet:hover { background: #e67e22; }
         .btn-cover { background: #2a080d; border: 1px solid #f6d075; color: #f6d075; }
         .btn-cover:hover { background: #420f16; }
+        .btn-save { background: #1b6b3a; }
+        .btn-save:hover { background: #22874a; }
         .print-help { font-size: 7.6pt; line-height: 1.45; color: #555; margin-top: 3px; }
         .status-message {
             min-height: 18px; margin-top: 7px; padding: 5px 7px; border-radius: 4px;
@@ -284,7 +286,11 @@
         <button type="button" class="btn btn-cover" id="printCoverButton">
             A4 පිටකවරය PDF / මුද්‍රණය
         </button>
-        <p class="print-help">PDF සඳහා Print කවුළුවේ <b>Save as PDF</b> තෝරන්න. මුද්‍රණයේදී Scale 100% සහ Background graphics සක්‍රිය කරන්න.</p>
+        <button type="button" class="btn btn-save" id="downloadFileButton">
+            ⬇ පොත ගොනුව බාගන්න (HTML)
+        </button>
+        <p class="print-help">PDF සඳහා Print කවුළුවේ <b>Save as PDF</b> (හෝ Destination → PDF) තෝරන්න. Scale 100% සහ Background graphics සක්‍රිය කරන්න.<br>
+        ජංගම දුරකථනයේ Print කවුළුව නොපෙනේ නම්, ⬇ බොත්තමෙන් ගොනුව බාගෙන පසුව Chrome හි <b>Print → Save as PDF</b> කරන්න.</p>
         <div id="appStatus" class="status-message" role="status" aria-live="polite"></div>
     </div>
 </div>
@@ -901,6 +907,7 @@
     const EMPTY_PURPOSE = "ධර්මදානය පිණිසයි";
     const STORAGE_KEY = "dhamma-dana-book-v2";
     let printWasAutomatic = false;
+    let printSafetyTimer = 0;
 
     const byId = (id) => document.getElementById(id);
 
@@ -913,6 +920,7 @@
         byId("userPurposeInput").addEventListener("input", updateSponsorInfo);
         byId("printBookletButton").addEventListener("click", printBooklet);
         byId("printCoverButton").addEventListener("click", printCover);
+        byId("downloadFileButton").addEventListener("click", downloadBookFile);
         byId("panelToggle").addEventListener("click", togglePanel);
 
         byId("userNameInput").addEventListener("keydown", (event) => {
@@ -1009,6 +1017,8 @@
     }
 
     function clearPrintMode() {
+        window.clearTimeout(printSafetyTimer);
+        printSafetyTimer = 0;
         document.body.classList.remove("print-booklet", "print-cover");
         document.querySelectorAll(".btn").forEach((button) => { button.disabled = false; });
     }
@@ -1021,13 +1031,59 @@
         document.querySelectorAll(".btn").forEach((button) => { button.disabled = true; });
         setStatus(mode === "cover" ? "A4 පිටකවරය සූදානම් කරමින්…" : "A5 පොත සූදානම් කරමින්…");
 
+        /* Some browsers (mostly mobile) never fire "afterprint", which used to leave
+           every button disabled and made the page look broken. Always release them. */
+        window.clearTimeout(printSafetyTimer);
+        printSafetyTimer = window.setTimeout(() => {
+            clearPrintMode();
+            setStatus("මුද්‍රණ කවුළුව නොපෙනුනි නම්, ⬇ බොත්තමෙන් ගොනුව බාගෙන Chrome හි Print → Save as PDF කරන්න.");
+        }, 6000);
+
         try {
             if (document.fonts && document.fonts.ready) await document.fonts.ready;
             await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            if (typeof window.print !== "function") throw new Error("Printing is not supported here");
             window.print();
         } catch (error) {
             clearPrintMode();
-            setStatus("මුද්‍රණ කවුළුව විවෘත කිරීමට නොහැකි විය. Ctrl+P භාවිත කරන්න.", true);
+            setStatus("මුද්‍රණ කවුළුව විවෘත කිරීමට නොහැකි විය. Ctrl+P හෝ ⬇ බාගැනීමේ බොත්තම භාවිත කරන්න.", true);
+            console.error(error);
+        }
+    }
+
+    /* A real file download: works even where the print dialog is blocked or hidden. */
+    function downloadBookFile() {
+        if (!validateName()) return;
+        updateSponsorInfo();
+
+        try {
+            const clone = document.documentElement.cloneNode(true);
+            const nameValue = byId("userNameInput").value.trim();
+            const purposeValue = byId("userPurposeInput").value.trim();
+
+            /* Keep the typed values inside the saved copy. */
+            const nameField = clone.querySelector("#userNameInput");
+            const purposeField = clone.querySelector("#userPurposeInput");
+            if (nameField) nameField.setAttribute("value", nameValue);
+            if (purposeField) purposeField.textContent = purposeValue;
+
+            const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+            const blob = new Blob(["\uFEFF", html], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const safeName = (nameValue.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 40) || "dhamma");
+
+            link.href = url;
+            link.download = "අරුත්-සහිත-තුන්-සූත්‍රය-" + safeName + ".html";
+            link.rel = "noopener";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+            setStatus("ගොනුව බාගත විය. එය විවෘත කර Print → Save as PDF කරන්න.");
+        } catch (error) {
+            setStatus("බාගැනීම අසාර්ථකයි. කරුණාකර මුද්‍රණ බොත්තම (Ctrl+P) භාවිත කරන්න.", true);
             console.error(error);
         }
     }
